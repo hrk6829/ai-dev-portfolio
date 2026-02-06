@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>実務でCursor Proを使ってみた</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Yu Gothic', 'Hiragino Sans', sans-serif;
+      line-height: 1.8;
+      color: #333;
+      background: #f8f9fa;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    header {
+      background: white;
+      padding: 60px 40px 40px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      color: #1f2937;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #6b7280;
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .content {
+      padding: 40px;
+    }
+
+    .section {
+      margin-bottom: 50px;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      color: #1f2937;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e5e7eb;
+      font-weight: 700;
+    }
+
+    .subsection-title {
+      font-size: 1.4rem;
+      color: #374151;
+      margin: 30px 0 15px 0;
+      font-weight: 600;
+    }
+
+    .phase-box {
+      background: #f9fafb;
+      padding: 25px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .highlight-box {
+      background: #eff6ff;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 3px solid #3b82f6;
+    }
+
+    .dialogue-box {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 15px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .dialogue-line {
+      margin: 8px 0;
+    }
+
+    .user-line {
+      color: #50fa7b;
+    }
+
+    .ai-line {
+      color: #8be9fd;
+    }
+
+    ul {
+      margin-left: 25px;
+      margin-top: 10px;
+    }
+
+    ul li {
+      margin: 8px 0;
+    }
+
+    .cta-box {
+      background: #f9fafb;
+      color: #1f2937;
+      padding: 40px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 40px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .cta-box h2 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #1f2937;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .tag {
+      background: #e5e7eb;
+      color: #374151;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    strong {
+      color: #1f2937;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.6rem;
+      }
+      
+      .content {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>実務でCursor Proを使ってみた</h1>
+    </header>
+
+    <div class="content">
+      <!-- はじめに -->
+      <div class="section">
+        <h2 class="section-title">はじめに</h2>
+        
+        <p>会社でついにCursor Proが導入されました。初めて有料のAIサービスを利用した開発について振り返ろうと思います。</p>
+        <p style="margin-top: 10px;">開発の各フェーズでAIがどのように役立ったかを具体的にまとめます。</p>
+      </div>
+
+      <!-- 先に結論 -->
+      <div class="section">
+        <h2 class="section-title">先に結論</h2>
+
+        <div class="subsection-title">AI活用で効果があったこと</div>
+        
+        <ul>
+          <li><strong>未経験技術の調査とエラー解決</strong>: 実装中のコードを参照しながら原因特定と対策を提示</li>
+          <li><strong>コード生成</strong>: 設計書を渡すだけでコードを生成（Cursorは既存コードに合わせたスタイルで生成できる点が優秀）</li>
+          <li><strong>テストケース生成</strong>: 網羅的なテストケースを自動生成し、仕様不備の早期発見にもつながった</li>
+          <li><strong>ドキュメント生成</strong>: コードから仕様書やフローチャートを自動生成</li>
+        </ul>
+
+        <div class="subsection-title">AI活用の注意点</div>
+        
+        <div class="highlight-box">
+          <p>AIは指示通りには実装しますが、<strong>仕様の妥当性や矛盾は検出できません。</strong></p>
+          <p style="margin-top: 10px;">設計書に曖昧な部分があると、AIが勝手に想像で補完して実装してしまいます。</p>
+          <p style="margin-top: 15px; font-weight: bold;">人間による仕様レビューは必須です。</p>
+        </div>
+      </div>
+
+      <!-- 開発環境と成果物 -->
+      <div class="section">
+        <h2 class="section-title">開発環境と成果物</h2>
+
+        <div class="subsection-title">開発環境</div>
+        <ul>
+          <li><strong>IDE</strong>: Cursor</li>
+          <li><strong>AIモデル</strong>: Claude Sonnet 4.5</li>
+          <li><strong>言語</strong>: JavaScript (Node.js), SQL</li>
+        </ul>
+
+        <div class="subsection-title">開発したシステム</div>
+        <div class="highlight-box">
+          <p style="font-size: 1.1rem; font-weight: bold;">Gmail Webhook受信をトリガーにメール受信履歴を保存するシステム</p>
+        </div>
+
+        <div class="subsection-title">成果物</div>
+        <ul>
+          <li>ソースコード（8ファイル、約1500行）</li>
+          <li>API仕様書</li>
+          <li>データベース仕様書</li>
+          <li>フローチャート</li>
+        </ul>
+        <p style="margin-top: 15px; font-weight: 600; color: #1f2937;">これらをほぼAIのみで作成できました。</p>
+      </div>
+
+      <!-- 開発フェーズごとのAI活用 -->
+      <div class="section">
+        <h2 class="section-title">開発フェーズごとのAI活用</h2>
+
+        <!-- Gmail Webhookの実装検証 -->
+        <div class="phase-box">
+          <h3 style="color: #1f2937; margin-bottom: 15px; font-weight: 600;">Gmail Webhookの実装検証</h3>
+          
+          <p><strong>公式ドキュメントを読んで実装</strong></p>
+          <p style="margin-top: 10px;">初めて触る技術だったので、まず公式ドキュメントを確認しました。</p>
+          <ul>
+            <li>Gmail API Push Notificationsの仕組み</li>
+            <li>Pub/Subの署名検証方法</li>
+            <li>サンプルコード</li>
+          </ul>
+          <p style="margin-top: 15px;">基本的な仕組みと実装方法を理解し、実装を開始しました。が、公式ドキュメント通りに実装しても、いくつか問題が発生しました。以下のようなやり取りをして解決できました。</p>
+
+          <p style="margin-top: 20px; font-weight: bold;">問題1: 署名検証でエラーが発生</p>
+          <div class="dialogue-box">
+            <div class="dialogue-line user-line">私: 「Gmail API Push Notificationの署名検証でエラーが発生している。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;エラー: "Invalid signature"</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;現在の実装:</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 公式ドキュメントのサンプルコード通りに実装</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- crypto.createVerifyを使用</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;@対象ファイル を確認して、エラーの原因を特定し、修正案を提示してください。」</div>
+            <br>
+            <div class="dialogue-line ai-line">AI: 「コードを確認しました。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;署名データの構築部分に問題があります。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;修正箇所を提示します...」</div>
+          </div>
+
+          <p style="margin-top: 20px; font-weight: bold;">問題2: Webhookが重複して呼ばれる</p>
+          <p style="margin-top: 10px;">同じメールで複数回Webhookが飛んでくる問題が発生しました。</p>
+          <div class="dialogue-box">
+            <div class="dialogue-line user-line">私: 「同じIDのWebhookが複数回送信されてくる。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;状況:</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 1つのメール受信に対してWebhookが2-3回呼ばれる</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 処理が重複してDBに同じデータが複数回登録される</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;要件:</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 同じIDは1回だけ処理したい</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 同時に複数のWebhookが来る可能性がある</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;重複を検知して排除する仕組みを実装してください。」</div>
+            <br>
+            <div class="dialogue-line ai-line">AI: 「Map型で処理中のIDを記録し、</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;重複をスキップする実装を提案します。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;実装コードを生成します...」</div>
+          </div>
+        </div>
+
+        <!-- 設計書からコード生成 -->
+        <div class="phase-box">
+          <h3 style="color: #1f2937; margin-bottom: 15px; font-weight: 600;">設計書からコード生成</h3>
+          
+          <p><strong>マークダウンで設計書を作成</strong></p>
+          <p style="margin-top: 10px;">システムの要件と簡単な処理の流れをマークダウン形式で整理しました。</p>
+
+          <p style="margin-top: 20px; font-weight: bold;">設計書からソースコード生成</p>
+          <p style="margin-top: 10px;">作成した設計書をAIに渡して実装を依頼しました。</p>
+          <div class="dialogue-box">
+            <div class="dialogue-line user-line">私: 「以下の設計書に基づいて実装してください。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;@設計書.md</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;技術スタック:</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- Node.js + Express</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- PostgreSQL</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;既存のコードベースのスタイルに合わせて実装してください。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;@既存コード」</div>
+            <br>
+            <div class="dialogue-line ai-line">AI: 「設計書を確認しました。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;必要なファイルを生成します。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;生成を開始します...」</div>
+          </div>
+
+          <div class="highlight-box">
+            <p style="font-weight: bold;">とりあえず動くレベルではありますが、プロトタイプが一瞬で完成しました。</p>
+            <p style="margin-top: 10px;">簡単な設計書さえ作ればプロンプト一発でソースコードを生成できるため、開発時間を大幅に短縮できました。</p>
+            <p style="margin-top: 10px;">ChatGPT等では細かく指示する必要がありましたが、「既存のコードベースのスタイルに合わせて」と添えるだけで、コーディングルールに関する手戻りはほとんどありませんでした。</p>
+          </div>
+        </div>
+
+        <!-- 生成したソースコードのレビュー -->
+        <div class="phase-box">
+          <h3 style="color: #1f2937; margin-bottom: 15px; font-weight: 600;">生成したソースコードのレビュー</h3>
+          
+          <p><strong>仕様の曖昧な部分を発見</strong></p>
+          <p style="margin-top: 10px;">AIが生成したコードを見ていると、意図していない条件分岐や処理が見つかりました。</p>
+          <p style="margin-top: 10px;">AIは指示通りには実装しますが、<strong>仕様の矛盾や曖昧さは検出できません。</strong></p>
+          <p style="margin-top: 10px;">設計書に曖昧な部分があると、AIが想像で補完して実装してしまいます。</p>
+          <p style="margin-top: 10px;">設計書の仕様不備がないかどうかは人間が確認を行う必要があります。</p>
+        </div>
+
+        <!-- テスト -->
+        <div class="phase-box">
+          <h3 style="color: #1f2937; margin-bottom: 15px; font-weight: 600;">テスト</h3>
+          
+          <p><strong>テストケース＆テストデータ生成</strong></p>
+          <div class="dialogue-box">
+            <div class="dialogue-line user-line">私: 「APIエンドポイントのテストケースを網羅的に生成してください。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;@API仕様書.md</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;観点:</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 正常系（データあり/なし）</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 異常系（パラメータ不足、型エラー）</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- 境界値</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;出力形式: Markdown表</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;（テストケースID、観点、入力値、期待する出力）」</div>
+            <br>
+            <div class="dialogue-line ai-line">AI: 「テストケースを生成しました。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;| ID | 観点 | 入力値 | 期待する出力 |</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;|...（テストケース表）...」</div>
+            <br>
+            <div class="dialogue-line user-line">私: 「テストデータをINSERTクエリで生成してください。」</div>
+            <br>
+            <div class="dialogue-line ai-line">AI: 「テストデータを生成しました。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;INSERT INTO ...」</div>
+          </div>
+
+          <p style="margin-top: 15px;">テストケース作成の時間を短縮できました。</p>
+          <p style="margin-top: 10px;">また、生成したテストケースを見てから仕様不備に気付くこともありました。</p>
+          <p style="margin-top: 10px;">生成したコード全てを読むことが理想ですが、早めにテストケースを生成しておくことで効率良く仕様の認識相違に気付くことができそうです。</p>
+        </div>
+
+        <!-- ドキュメント生成 -->
+        <div class="phase-box">
+          <h3 style="color: #1f2937; margin-bottom: 15px; font-weight: 600;">ドキュメント生成</h3>
+          
+          <p>通常は先にドキュメントを作成してから実装しますが、今回は一人での開発だったため実装を先に完成させ、最後にドキュメントを作成しました。</p>
+
+          <div class="dialogue-box" style="margin-top: 15px;">
+            <div class="dialogue-line user-line">私: 「コードからAPI仕様書を作成してください。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;@実装ファイル</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;含める情報:</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;- エンドポイント、パラメータ、レスポンス形式</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;既存の形式に合わせてください。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;@既存API仕様書.md」</div>
+            <br>
+            <div class="dialogue-line ai-line">AI: 「API仕様書を生成しました...」</div>
+            <br>
+            <div class="dialogue-line user-line">私: 「処理フローをdraw.io形式で作成してください。</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;メール受信 → Webhook → サーバー処理 → クライアント → 表示</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;参考:</div>
+            <div class="dialogue-line user-line">&nbsp;&nbsp;&nbsp;&nbsp;@既存フローチャート.drawio」</div>
+            <br>
+            <div class="dialogue-line ai-line">AI: 「フローチャートを生成しました。</div>
+            <div class="dialogue-line ai-line">&nbsp;&nbsp;&nbsp;&nbsp;修正点があれば指摘してください...」</div>
+          </div>
+
+          <p style="margin-top: 15px;">コードから逆生成することで実装との整合性が保たれ、既存のドキュメント形式にも自動で合わせてくれるため、手作業に比べて大幅に時間を短縮できました。</p>
+          <p style="margin-top: 10px;">特にdraw.ioのようなフローチャートは、手作業だと要素の配置調整だけでもかなり時間がかかりますが、AIなら一瞬です。</p>
+        </div>
+      </div>
+
+      <!-- おわりに -->
+      <div class="section">
+        <h2 class="section-title">おわりに</h2>
+        
+        <p>以上、実務でCursor Proを使った開発事例でした。</p>
+        <p style="margin-top: 15px;">Cursor Proは既存コードベースを考慮した生成ができる点が特に優れており、実務での開発効率化に大きく貢献しました。</p>
+        <p style="margin-top: 15px;">本記事が、AI活用を検討している方の参考になれば幸いです。</p>
+      </div>
+
+      <!-- タグ -->
+      <div style="margin-top: 40px;">
+        <h3 style="margin-bottom: 15px;">タグ</h3>
+        <div class="tag-list">
+          <span class="tag">#AI</span>
+          <span class="tag">#Cursor</span>
+          <span class="tag">#Claude</span>
+          <span class="tag">#生産性向上</span>
+          <span class="tag">#開発効率化</span>
+          <span class="tag">#GmailAPI</span>
+          <span class="tag">#Node.js</span>
+          <span class="tag">#PostgreSQL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
